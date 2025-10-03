@@ -1,0 +1,91 @@
+---
+title: "Results-revision_cz"
+author: "ZhuoChen"
+date: "2025-08-25"
+output:
+  html_document:
+    df_print: paged
+  pdf_document: xelatex
+  word_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+
+library(readxl)
+library(bruceR)
+library(dplyr)
+library(afex)
+
+
+#exp1
+data1 <- read_excel("C:/Users/HUAWEI/Desktop/4-rawdata-824.xlsx", col_names = TRUE, sheet = 1)
+data1 %>% 
+  mutate_at(c('Group', 'Type', 'Gender'), as.factor) %>%
+  mutate_at(c('Anx1', 'Anx2', 'Dep1', 'Dep2'), as.character)
+# Time(level:Pre/Post) as one of independent variables
+BiasModel1 = MANOVA(data1, subID = 'ID', dvs = c('Bias1', 'Bias2'), dvs.pattern = 'Bias(.)',
+                    between=c("Group", "Type"), within = 'Time', 
+                    sph.correction = "GG", aov.include = FALSE, digits = 3)   %>%
+  EMMEANS(effect = "Time", by = 'Type', contrast = "pairwise", 
+          p.adjust = "bonferroni",model.type = "multivariate",digits = 3)   %>%  
+  EMMEANS(effect = "Time", by = c('Group', 'Type'), contrast = "pairwise", 
+          p.adjust = "bonferroni",model.type = "multivariate",digits = 3) 
+
+
+#Emotion as dependent variable,
+AnxModel1 = MANOVA(data1, subID = 'ID', dvs = c('Anx1', 'Anx2'), dvs.pattern = 'Anx(.)',
+                    between=c("Group", "Type"), within = 'Time', 
+                   sph.correction = "GG", aov.include = FALSE, digits = 3)  %>%
+    EMMEANS(effect = "Group",  contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)  %>%
+    EMMEANS(effect = "Time", by = c('Group'), contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)
+
+
+#exp2
+data2 <- read_excel("C:/Users/HUAWEI/Desktop/4-rawdata-824.xlsx", col_names = TRUE, sheet = 2)
+data2 %>% 
+  mutate_at(c('Group', 'Type', 'Gender'), as.factor) %>%
+  mutate_at(c('Anx1', 'Anx2', 'Dep1', 'Dep2'), as.character)
+# Time(Pre/Post) as independent variable, 4*2*2 factors 
+BiasModel2 = MANOVA(data2, subID = 'ID', dvs = c('Bias1', 'Bias2'), dvs.pattern = 'Bias(.)',
+                    between=c("Group", "Type"), within = 'Time', 
+                    sph.correction = "GG", aov.include = FALSE, digits = 3)   %>%
+    EMMEANS(effect = "Group", by = 'Type', contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)   %>%
+    EMMEANS(effect = "Time", by = 'Type', contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)   %>%
+    EMMEANS(effect = "Time", by = c('Group', 'Type'), contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)
+EngMode2 = MANOVA(data2, subID = 'ID', dvs = c('Eng1', 'Eng2'), dvs.pattern = 'Eng(.)',
+                  between=c("Group", "Type"), within = 'Time', 
+                  sph.correction = "GG", aov.include = FALSE, digits = 3)   %>%
+    EMMEANS(effect = "Time", by = c('Group', 'Type'), contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)
+DisenModel = MANOVA(data2, subID = 'ID', dvs = c('Disen1', 'Disen2'), dvs.pattern = 'Disen(.)',
+                    between=c("Group", "Type"), within = 'Time', 
+                    sph.correction = "GG", aov.include = FALSE, digits = 3)   %>%
+    EMMEANS(effect = "Type",contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)   %>%
+    EMMEANS(effect = "Time", by = 'Type', contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)   %>%
+    EMMEANS(effect = "Time", by = c('Group', 'Type'), contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)
+
+#Emotion as dependent variable
+AnxModel2 = MANOVA(data2, subID = 'ID', dvs = c('Anx1', 'Anx2'), dvs.pattern = 'Anx(.)',
+                    between=c("Group", "Type"), within = 'Time', 
+                   sph.correction = "GG", aov.include = FALSE, digits = 3)  %>%
+    EMMEANS(effect = "Group",  contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)  %>%
+    EMMEANS(effect = "Time", by = c('Group'), contrast = "pairwise", 
+            p.adjust = "bonferroni",model.type = "multivariate",digits = 3)
+```
